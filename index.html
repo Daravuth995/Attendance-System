@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #2980b9);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab:hover:not(.active) {
+            background: var(--light);
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-block {
+            display: block;
+            width: 100%;
+        }
+        
+        .student-info {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        
+        .student-card {
+            border-left: 5px solid var(--gray);
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .student-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .student-card.present {
+            border-left-color: var(--success);
+            background: linear-gradient(135deg, #ffffff, #f0f9f4);
+        }
+        
+        .student-card.late {
+            border-left-color: var(--warning);
+            background: linear-gradient(135deg, #ffffff, #fef9f0);
+        }
+        
+        .student-card.absent {
+            border-left-color: var(--danger);
+            background: linear-gradient(135deg, #ffffff, #fdf2f2);
+        }
+        
+        .student-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .student-id {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .schedule-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #f8f9fa;
+        }
+        
+        .schedule-status:last-child {
+            margin-bottom: 0;
+        }
+        
+        .schedule-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .status-present {
+            background: #d5f4e6;
+            color: var(--success);
+            border: 1px solid #a3e4c1;
+        }
+        
+        .status-late {
+            background: #fdebd0;
+            color: var(--warning);
+            border: 1px solid #f8c471;
+        }
+        
+        .status-absent {
+            background: #fadbd8;
+            color: var(--danger);
+            border: 1px solid #f1948a;
+        }
+        
+        .time-stamp {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-top: 4px;
+            text-align: right;
+        }
+        
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .summary-table th, .summary-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .summary-table th {
+            background: var(--light);
+            font-weight: 600;
+        }
+        
+        .flagged {
+            background: #fdebd0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #d5f4e6;
+            color: var(--success);
+            border-left: 4px solid var(--success);
+        }
+        
+        .alert-error {
+            background: #fadbd8;
+            color: var(--danger);
+            border-left: 4px solid var(--danger);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .attendance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .refresh-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .attendance-stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-card {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .stat-present .stat-number {
+            color: var(--success);
+        }
+        
+        .stat-late .stat-number {
+            color: var(--warning);
+        }
+        
+        .stat-absent .stat-number {
+            color: var(--danger);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+        
+        .no-data i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+            }
+            
+            .attendance-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .attendance-stats {
+                flex-direction: column;
+            }
+            
+            .attendance-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .refresh-btn {
+                align-self: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Smart Attendance System</h1>
+            <p class="subtitle">Efficient student attendance tracking with real-time updates</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="nav-tabs">
+            <div class="tab active" data-tab="checkin">Student Check-In</div>
+            <div class="tab" data-tab="attendance">Today's Attendance</div>
+            <div class="tab" data-tab="summary">Monthly Summary</div>
+        </div>
+        
+        <!-- Check-In Tab -->
+        <div class="tab-content active" id="checkin-tab">
+            <div class="card">
+                <h2>Student Check-In</h2>
+                <p>Enter your credentials to check in for your session</p>
+                
+                <div id="login-form">
+                    <div class="form-group">
+                        <label for="student-id">Student ID</label>
+                        <input type="text" id="student-id" placeholder="Enter your student ID">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" placeholder="Enter your password">
+                    </div>
+                    
+                    <button class="btn btn-block" id="login-btn">Verify & Continue</button>
+                </div>
+                
+                <div id="checkin-form" class="hidden">
+                    <div class="student-info">
+                        <p>Welcome, <strong id="student-name"></strong>!</p>
+                        <p>ID: <strong id="display-id"></strong></p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="schedule">Select Schedule</label>
+                        <select id="schedule">
+                            <option value="">-- Select a schedule --</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-success btn-block" id="checkin-btn">Check In</button>
+                    <button class="btn btn-block" id="logout-btn" style="margin-top: 10px; background: var(--gray);">Logout</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>How to Use</h3>
+                <ol>
+                    <li>Enter your Student ID and Password</li>
+                    <li>Select your schedule from the dropdown</li>
+                    <li>Click "Check In" to record your attendance</li>
+                    <li>Returning students will be automatically recognized</li>
+                </ol>
+            </div>
+        </div>
+        
+        <!-- Attendance Tab -->
+        <div class="tab-content" id="attendance-tab">
+            <div class="card">
+                <div class="attendance-header">
+                    <div>
+                        <h2>Today's Attendance</h2>
+                        <p id="attendance-date">Real-time attendance status for all students</p>
+                    </div>
+                    <button class="refresh-btn" id="refresh-attendance">
+                        <span>🔄 Refresh</span>
+                    </button>
+                </div>
+                
+                <div class="attendance-stats">
+                    <div class="stat-card stat-present">
+                        <div class="stat-number" id="present-count">0</div>
+                        <div class="stat-label">Present</div>
+                    </div>
+                    <div class="stat-card stat-late">
+                        <div class="stat-number" id="late-count">0</div>
+                        <div class="stat-label">Late</div>
+                    </div>
+                    <div class="stat-card stat-absent">
+                        <div class="stat-number" id="absent-count">0</div>
+                        <div class="stat-label">Absent</div>
+                    </div>
+                </div>
+                
+                <div id="attendance-grid" class="attendance-grid">
+                    <!-- Attendance cards will be populated here -->
+                </div>
+                
+                <div class="loading hidden" id="attendance-loading">
+                    <div class="spinner"></div>
+                    <p>Loading attendance data...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Summary Tab -->
+        <div class="tab-content" id="summary-tab">
+            <div class="card">
+                <h2>Monthly Attendance Summary</h2>
+                <p>Attendance statistics for the current month</p>
+                
+                <div id="summary-content">
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Total Sessions</th>
+                                <th>Present</th>
+                                <th>Late</th>
+                                <th>Absent</th>
+                                <th>Attendance %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-body">
+                            <!-- Summary data will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="loading hidden" id="summary-loading">
+                    <div class="spinner"></div>
+                    <p>Loading summary data...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmation-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="modal-title">Check-In Confirmation</h2>
+            <p id="modal-message">Are you sure you want to check in for this session?</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn" id="modal-cancel">Cancel</button>
+                <button class="btn btn-success" id="modal-confirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Alert Modal -->
+    <div class="modal" id="alert-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 id="alert-title">Notification</h2>
+            <p id="alert-message"></p>
+            <button class="btn btn-block" id="alert-ok" style="margin-top: 20px;">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - Replace with your Google Apps Script Web App URL
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbznN4wUw5D1CeNzVmlDJZLYYvHAgJqiyrRPKgFVxDWHZngwpYSBHTpOMsmfI1t_OCKenA/exec';
+        
+        // DOM Elements
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const loginForm = document.getElementById('login-form');
+        const checkinForm = document.getElementById('checkin-form');
+        const studentIdInput = document.getElementById('student-id');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const studentNameEl = document.getElementById('student-name');
+        const displayIdEl = document.getElementById('display-id');
+        const scheduleSelect = document.getElementById('schedule');
+        const checkinBtn = document.getElementById('checkin-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const attendanceGrid = document.getElementById('attendance-grid');
+        const attendanceLoading = document.getElementById('attendance-loading');
+        const summaryBody = document.getElementById('summary-body');
+        const summaryLoading = document.getElementById('summary-loading');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const alertModal = document.getElementById('alert-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalCancel = document.getElementById('modal-cancel');
+        const modalConfirm = document.getElementById('modal-confirm');
+        const alertTitle = document.getElementById('alert-title');
+        const alertMessage = document.getElementById('alert-message');
+        const alertOk = document.getElementById('alert-ok');
+        const refreshAttendanceBtn = document.getElementById('refresh-attendance');
+        const presentCountEl = document.getElementById('present-count');
+        const lateCountEl = document.getElementById('late-count');
+        const absentCountEl = document.getElementById('absent-count');
+        const attendanceDateEl = document.getElementById('attendance-date');
+        
+        // Current student data
+        let currentStudent = null;
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up tab navigation
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Set up login form
+            loginBtn.addEventListener('click', handleLogin);
+            
+            // Set up check-in form
+            checkinBtn.addEventListener('click', showCheckinConfirmation);
+            logoutBtn.addEventListener('click', handleLogout);
+            
+            // Set up refresh button
+            refreshAttendanceBtn.addEventListener('click', loadTodaysAttendance);
+            
+            // Set up modals
+            document.querySelectorAll('.close-modal').forEach(closeBtn => {
+                closeBtn.addEventListener('click', () => {
+                    confirmationModal.style.display = 'none';
+                    alertModal.style.display = 'none';
+                });
+            });
+            
+            modalCancel.addEventListener('click', () => {
+                confirmationModal.style.display = 'none';
+            });
+            
+            modalConfirm.addEventListener('click', handleCheckin);
+            
+            alertOk.addEventListener('click', () => {
+                alertModal.style.display = 'none';
+            });
+            
+            // Close modals when clicking outside
+            window.addEventListener('click', (e) => {
+                if (e.target === confirmationModal) {
+                    confirmationModal.style.display = 'none';
+                }
+                if (e.target === alertModal) {
+                    alertModal.style.display = 'none';
+                }
+            });
+            
+            // Check for returning student
+            checkReturningStudent();
+            
+            // Load initial data
+            loadTodaysAttendance();
+            loadMonthlySummary();
+            
+            // Set today's date
+            const today = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            attendanceDateEl.textContent = today.toLocaleDateString('en-US', options);
+        });
+        
+        // Tab switching function
+        function switchTab(tabId) {
+            // Update active tab
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-tab') === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Update active content
+            tabContents.forEach(content => {
+                if (content.id === `${tabId}-tab`) {
+                    content.classList.add('active');
+                    
+                    // Refresh data when switching to these tabs
+                    if (tabId === 'attendance') {
+                        loadTodaysAttendance();
+                    } else if (tabId === 'summary') {
+                        loadMonthlySummary();
+                    }
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+        }
+        
+        // Check if returning student exists in localStorage
+        function checkReturningStudent() {
+            const savedStudentId = localStorage.getItem('studentId');
+            if (savedStudentId) {
+                // Auto-login the returning student
+                studentIdInput.value = savedStudentId;
+                verifyStudent(savedStudentId);
+            }
+        }
+        
+        // Handle login process
+        function handleLogin() {
+            const studentId = studentIdInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!studentId || !password) {
+                showAlert('Error', 'Please enter both Student ID and Password');
+                return;
+            }
+            
+            loginBtn.textContent = 'Verifying...';
+            loginBtn.disabled = true;
+            
+            // Send verification request to Google Apps Script
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=verifyStudent&id=${encodeURIComponent(studentId)}&password=${encodeURIComponent(password)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Save student info
+                    currentStudent = {
+                        id: studentId,
+                        name: data.name,
+                        schedules: data.schedules
+                    };
+                    
+                    // Update UI
+                    displayStudentInfo();
+                    populateScheduleDropdown(data.schedules);
+                    
+                    // Save to localStorage for returning visits
+                    localStorage.setItem('studentId', studentId);
+                    
+                    // Switch to check-in form
+                    loginForm.classList.add('hidden');
+                    checkinForm.classList.remove('hidden');
+                } else {
+                    showAlert('Login Failed', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error', 'Failed to connect to server. Please try again.');
+            })
+            .finally(() => {
+                loginBtn.textContent = 'Verify & Continue';
+                loginBtn.disabled = false;
+            });
+        }
+        
+        // Verify student without password (for returning users)
+        function verifyStudent(studentId) {
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=getStudentInfo&id=${encodeURIComponent(studentId)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Save student info
+                    currentStudent = {
+                        id: studentId,
+                        name: data.name,
+                        schedules: data.schedules
+                    };
+                    
+                    // Update UI
+                    displayStudentInfo();
+                    populateScheduleDropdown(data.schedules);
+                    
+                    // Switch to check-in form
+                    loginForm.classList.add('hidden');
+                    checkinForm.classList.remove('hidden');
+                } else {
+                    // Clear invalid saved student ID
+                    localStorage.removeItem('studentId');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        }
+        
+        // Display student information
+        function displayStudentInfo() {
+            studentNameEl.textContent = currentStudent.name;
+            displayIdEl.textContent = currentStudent.id;
+        }
+        
+        // Populate schedule dropdown
+        function populateScheduleDropdown(schedules) {
+            // Clear existing options
+            scheduleSelect.innerHTML = '<option value="">-- Select a schedule --</option>';
+            
+            // Add schedule options
+            schedules.forEach(schedule => {
+                const option = document.createElement('option');
+                option.value = schedule;
+                option.textContent = schedule;
+                scheduleSelect.appendChild(option);
+            });
+        }
+        
+        // Show check-in confirmation modal
+        function showCheckinConfirmation() {
+            const selectedSchedule = scheduleSelect.value;
+            
+            if (!selectedSchedule) {
+                showAlert('Error', 'Please select a schedule');
+                return;
+            }
+            
+            modalTitle.textContent = 'Check-In Confirmation';
+            modalMessage.textContent = `Are you sure you want to check in for "${selectedSchedule}"?`;
+            confirmationModal.style.display = 'flex';
+        }
+        
+        // Handle check-in process
+        function handleCheckin() {
+            const selectedSchedule = scheduleSelect.value;
+            
+            confirmationModal.style.display = 'none';
+            checkinBtn.textContent = 'Checking In...';
+            checkinBtn.disabled = true;
+            
+            // Send check-in request to Google Apps Script
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `action=checkInStudent&id=${encodeURIComponent(currentStudent.id)}&schedule=${encodeURIComponent(selectedSchedule)}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showAlert('Success', data.message);
+                    // Refresh attendance data
+                    loadTodaysAttendance();
+                    // Reset form
+                    scheduleSelect.value = '';
+                } else {
+                    showAlert('Check-In Failed', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showAlert('Error', 'Failed to connect to server. Please try again.');
+            })
+            .finally(() => {
+                checkinBtn.textContent = 'Check In';
+                checkinBtn.disabled = false;
+            });
+        }
+        
+        // Handle logout
+        function handleLogout() {
+            currentStudent = null;
+            localStorage.removeItem('studentId');
+            studentIdInput.value = '';
+            passwordInput.value = '';
+            scheduleSelect.innerHTML = '<option value="">-- Select a schedule --</option>';
+            
+            checkinForm.classList.add('hidden');
+            loginForm.classList.remove('hidden');
+        }
+        
+        // Load today's attendance data
+        function loadTodaysAttendance() {
+            attendanceGrid.innerHTML = '';
+            attendanceLoading.classList.remove('hidden');
+            
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'action=getTodaysAttendance'
+            })
+            .then(response => response.json())
+            .then(data => {
+                attendanceLoading.classList.add('hidden');
+                
+                if (data.success) {
+                    renderAttendanceGrid(data.data);
+                    updateAttendanceStats(data.data);
+                } else {
+                    attendanceGrid.innerHTML = `<div class="alert alert-error">${data.message}</div>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                attendanceLoading.classList.add('hidden');
+                attendanceGrid.innerHTML = '<div class="alert alert-error">Failed to load attendance data</div>';
+            });
+        }
+        
+        // Update attendance statistics
+        function updateAttendanceStats(students) {
+            let presentCount = 0;
+            let lateCount = 0;
+            let absentCount = 0;
+            
+            students.forEach(student => {
+                Object.values(student.attendance).forEach(att => {
+                    if (att.status === 'Present') presentCount++;
+                    else if (att.status === 'Late') lateCount++;
+                    else if (att.status === 'Absent') absentCount++;
+                });
+            });
+            
+            presentCountEl.textContent = presentCount;
+            lateCountEl.textContent = lateCount;
+            absentCountEl.textContent = absentCount;
+        }
+        
+        // Render attendance grid - FIXED LOGIC
+        function renderAttendanceGrid(students) {
+            attendanceGrid.innerHTML = '';
+            
+            if (students.length === 0) {
+                attendanceGrid.innerHTML = `
+                    <div class="no-data">
+                        <div>📊</div>
+                        <p>No student data available</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            students.forEach(student => {
+                const card = document.createElement('div');
+                card.className = 'student-card';
+                
+                // Determine overall status for the student
+                let overallStatus = 'absent';
+                let hasPresent = false;
+                let hasLate = false;
+                
+                // Check each schedule's status
+                Object.values(student.attendance).forEach(att => {
+                    if (att.status === 'Present') hasPresent = true;
+                    if (att.status === 'Late') hasLate = true;
+                });
+                
+                if (hasPresent) overallStatus = 'present';
+                else if (hasLate) overallStatus = 'late';
+                
+                card.classList.add(overallStatus);
+                
+                let scheduleHTML = '';
+                
+                // Generate HTML for each schedule
+                Object.entries(student.attendance).forEach(([schedule, att]) => {
+                    let statusClass = 'status-absent';
+                    if (att.status === 'Present') statusClass = 'status-present';
+                    else if (att.status === 'Late') statusClass = 'status-late';
+                    
+                    scheduleHTML += `
+                        <div class="schedule-status">
+                            <span class="schedule-name">${schedule}</span>
+                            <div>
+                                <span class="status-badge ${statusClass}">${att.status}</span>
+                                ${att.time ? `<div class="time-stamp">${att.time}</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                card.innerHTML = `
+                    <div class="student-name">${student.name}</div>
+                    <div class="student-id">ID: ${student.id}</div>
+                    ${scheduleHTML}
+                `;
+                
+                attendanceGrid.appendChild(card);
+            });
+        }
+        
+        // Load monthly summary data
+        function loadMonthlySummary() {
+            summaryBody.innerHTML = '';
+            summaryLoading.classList.remove('hidden');
+            
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'action=getMonthlySummary'
+            })
+            .then(response => response.json())
+            .then(data => {
+                summaryLoading.classList.add('hidden');
+                
+                if (data.success) {
+                    renderMonthlySummary(data.data);
+                } else {
+                    summaryBody.innerHTML = `<tr><td colspan="7">${data.message}</td></tr>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                summaryLoading.classList.add('hidden');
+                summaryBody.innerHTML = '<tr><td colspan="7">Failed to load summary data</td></tr>';
+            });
+        }
+        
+        // Render monthly summary table
+        function renderMonthlySummary(summaryData) {
+            summaryBody.innerHTML = '';
+            
+            if (summaryData.length === 0) {
+                summaryBody.innerHTML = '<tr><td colspan="7">No summary data available</td></tr>';
+                return;
+            }
+            
+            summaryData.forEach(student => {
+                const row = document.createElement('tr');
+                if (student.flagged) {
+                    row.classList.add('flagged');
+                }
+                
+                row.innerHTML = `
+                    <td>${student.id}</td>
+                    <td>${student.name}</td>
+                    <td>${student.totalSessions}</td>
+                    <td>${student.present}</td>
+                    <td>${student.late}</td>
+                    <td>${student.absent}</td>
+                    <td>${student.attendancePercent}%</td>
+                `;
+                
+                summaryBody.appendChild(row);
+            });
+        }
+        
+        // Show alert modal
+        function showAlert(title, message) {
+            alertTitle.textContent = title;
+            alertMessage.textContent = message;
+            alertModal.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>
